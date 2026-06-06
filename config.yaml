@@ -1,0 +1,31 @@
+database:
+  postgres:
+    host: localhost
+    port: 5432
+    dbname: urbanflow_db
+    user: postgres
+    password: password
+  mongodb:
+    host: localhost
+    port: 27017
+    dbname: urbanflow_raw
+
+data:
+  traffic_path: data/raw/traffic/traffic_data.csv
+  pollution_path: data/raw/pollution/pollution_data.csv
+  weather_path: data/raw/weather/weather_data.csv
+  processed_path: data/processed/urbanflow_features.csv
+
+models:
+  lstm:
+    sequence_length: 24
+    epochs: 50
+    batch_size: 32
+    units: [128, 64]
+  xgboost:
+    n_estimators: 300
+    max_depth: 6
+    learning_rate: 0.1
+  isolation_forest:
+    contamination: 0.05
+    n_estimators: 100
