@@ -1,13 +1,98 @@
+# ─── UrbanFlow Gitignore ──────────────────────────────────────────────────────
+
+# Python byte-compiled / optimized / DLL files
 __pycache__/
-*.pkl
-*.h5
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+bin/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tosca1317
+.nosenv
+.cproject
+.directory
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.run/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Environment variables
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS-specific
+.DS_Store
+.DS_Store?
+ehthumbs.db
+Thumbs.db
+
+# Project-specific Data & Output files
 data/raw/*.csv
 !data/raw/README_DATASETS.txt
 data/processed/
-saved_models/
-.env
-venv/
-.DS_Store
-*.ipynb_checkpoints
 *.parquet
+*.db
+!data/urbanflow.db.example
+saved_models/
+*.pkl
+*.h5
 logs/
+*.log
+search_results.txt
+test.txt

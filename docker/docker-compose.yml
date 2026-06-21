@@ -1,0 +1,98 @@
+version: "3.9"
+
+# ─── UrbanFlow Docker Compose ─────────────────────────────────────────────────
+# Services:
+#   urbanflow  — Flask ML API + Dashboard  → http://localhost:5000
+#   postgres   — Structured time-series DB → localhost:5432
+#   mongo      — Raw logs & model outputs  → localhost:27017
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Flask + ML Application ───────────────────────────────────────────────
+  urbanflow:
+    build:
+      context: ..            # project root (one level up from docker/)
+      dockerfile: docker/Dockerfile
+    container_name: urbanflow_app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      # Database overrides (point to the compose service names)
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=urbanflow_db
+      - DB_USER=urbanflow
+      - DB_PASSWORD=urbanflow_secret
+      - MONGO_HOST=mongo
+      - MONGO_PORT=27017
+    volumes:
+      - urbanflow_data:/app/data
+      - urbanflow_models:/app/saved_models
+      - urbanflow_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+
+  # ── PostgreSQL 15 ────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: urbanflow_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: urbanflow_db
+      POSTGRES_USER: urbanflow
+      POSTGRES_PASSWORD: urbanflow_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urbanflow -d urbanflow_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  # ── MongoDB 6 ────────────────────────────────────────────────────────────
+  mongo:
+    image: mongo:6-jammy
+    container_name: urbanflow_mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: urbanflow_raw
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+
+# ─── Named Volumes ────────────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    driver: local
+  mongo_data:
+    driver: local
+  urbanflow_data:
+    driver: local
+  urbanflow_models:
+    driver: local
+  urbanflow_logs:
+    driver: local

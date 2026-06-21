@@ -1,4 +1,6 @@
 database:
+  type: sqlite
+  sqlite_path: data/urbanflow.db
   postgres:
     host: localhost
     port: 5432
@@ -29,3 +31,9 @@ models:
   isolation_forest:
     contamination: 0.05
     n_estimators: 100
+
+app:
+  host: 0.0.0.0
+  port: 5000
+  debug: true
+  auto_refresh_seconds: 30

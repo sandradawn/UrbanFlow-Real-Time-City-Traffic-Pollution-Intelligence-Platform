@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="UrbanFlow — Real-Time AI-powered city traffic and pollution intelligence platform. Live predictions, anomaly detection, and analytics for smarter cities.">
+    <title>UrbanFlow — Real-Time City Intelligence</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--blue"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+    <div class="bg-glow bg-glow--teal"></div>
+
+    <!-- ─── HEADER ─────────────────────────────────────────────────────────── -->
+    <header class="glass-header" id="mainHeader">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fa-solid fa-city"></i>
+            </div>
+            <div class="logo-text">
+                <span class="logo-title">UrbanFlow</span>
+                <span class="logo-sub">City Intelligence Platform</span>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <button class="nav-btn active" data-section="dashboard" id="navDashboard">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </button>
+            <button class="nav-btn" data-section="analytics" id="navAnalytics">
+                <i class="fa-solid fa-chart-bar"></i> Analytics
+            </button>
+            <button class="nav-btn" data-section="models" id="navModels">
+                <i class="fa-solid fa-brain"></i> AI Models
+            </button>
+            <button class="nav-btn" data-section="batch" id="navBatch">
+                <i class="fa-solid fa-file-csv"></i> Batch
+            </button>
+        </nav>
+
+        <div class="header-controls">
+            <select id="locationSelector" class="glass-select" aria-label="Select city location">
+                <option value="LOC_A">🏙️ City Center</option>
+                <option value="LOC_B">🏘️ North Suburbs</option>
+                <option value="LOC_C">🏭 Industrial District</option>
+                <option value="LOC_D">🛣️ East Highway</option>
+                <option value="LOC_E">🌆 West End</option>
+            </select>
+            <div id="statusIndicator" class="status-indicator" title="API Connection Status">
+                <span class="pulse-dot" id="pulseDot"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
+            <div class="live-clock" id="liveClock"></div>
+        </div>
+    </header>
+
+    <!-- ─── MAIN ──────────────────────────────────────────────────────────── -->
+    <main class="app-body">
+
+        <!-- ══════════ DASHBOARD SECTION ══════════ -->
+        <section class="section active" id="sectionDashboard">
+
+            <!-- KPI Cards Row -->
+            <div class="kpi-grid" id="kpiGrid">
+                <div class="kpi-card" id="kpiTraffic">
+                    <div class="kpi-icon kpi-icon--blue">
+                        <i class="fa-solid fa-car-side"></i>
+                    </div>
+                    <div class="kpi-body">
+                        <p class="kpi-label">Live Traffic</p>
+                        <p class="kpi-value" id="currentTraffic">--</p>
+                        <p class="kpi-sub">vehicles/hr</p>
+                    </div>
+                    <div class="kpi-sparkline">
+                        <canvas id="trafficSparkline" width="80" height="40"></canvas>
+                    </div>
+                </div>
+
+                <div class="kpi-card" id="kpiAqi">
+                    <div class="kpi-icon kpi-icon--purple">
+                        <i class="fa-solid fa-smog"></i>
+                    </div>
+                    <div class="kpi-body">
+                        <p class="kpi-label">Current AQI</p>
+                        <p class="kpi-value" id="currentAqi">--</p>
+                        <p class="kpi-sub" id="aqiCategory">loading...</p>
+                    </div>
+                    <div class="aqi-gauge" id="aqiGaugeWrap">
+                        <div class="aqi-bar-track">
+                            <div class="aqi-bar-fill" id="aqiBarFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card" id="kpiTemp">
+                    <div class="kpi-icon kpi-icon--teal">
+                        <i class="fa-solid fa-temperature-half"></i>
+                    </div>
+                    <div class="kpi-body">
+                        <p class="kpi-label">Temperature</p>
+                        <p class="kpi-value" id="currentTemp">-- °C</p>
+                        <p class="kpi-sub" id="tempSub">loading...</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card" id="kpiSpeed">
+                    <div class="kpi-icon kpi-icon--yellow">
+                        <i class="fa-solid fa-gauge-simple-high"></i>
+                    </div>
+                    <div class="kpi-body">
+                        <p class="kpi-label">Avg Speed</p>
+                        <p class="kpi-value" id="currentSpeed">-- km/h</p>
+                        <p class="kpi-sub" id="congestionLevel">loading...</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-card--anomaly" id="kpiAnomaly">
+                    <div class="kpi-icon kpi-icon--green" id="anomalyIcon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="kpi-body">
+                        <p class="kpi-label">System Status</p>
+                        <p class="kpi-value status-normal" id="anomalyStatus">Normal</p>
+                        <p class="kpi-sub">Anomaly Scanner Active</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="glass-card chart-card chart-card--wide">
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <h2><i class="fa-solid fa-chart-area"></i> Traffic & AQI — 24 Hour Trend</h2>
+                            <p class="card-sub">Live sensor data for selected location</p>
+                        </div>
+                        <div class="card-header-right">
+                            <span class="refresh-badge" id="lastRefresh">--</span>
+                        </div>
+                    </div>
+                    <canvas id="historyChart" height="90"></canvas>
+                </div>
+
+                <div class="glass-card chart-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-brain"></i> AI Forecast</h2>
+                        <p class="card-sub">Next-hour model predictions</p>
+                    </div>
+                    <div class="forecast-panel">
+                        <div class="forecast-item" id="forecastTraffic">
+                            <div class="forecast-label">
+                                <i class="fa-solid fa-car" style="color:var(--accent-blue)"></i>
+                                <span>Traffic Forecast</span>
+                                <small>LSTM Model</small>
+                            </div>
+                            <div class="forecast-value" id="predTraffic">--</div>
+                            <div class="forecast-unit">vehicles/hr</div>
+                        </div>
+                        <div class="forecast-divider"></div>
+                        <div class="forecast-item" id="forecastAqi">
+                            <div class="forecast-label">
+                                <i class="fa-solid fa-smog" style="color:var(--accent-purple)"></i>
+                                <span>Predicted AQI</span>
+                                <small>XGBoost + SHAP</small>
+                            </div>
+                            <div class="forecast-value" id="predAqi">--</div>
+                            <div class="forecast-unit" id="predAqiCat">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════ ANALYTICS SECTION ══════════ -->
+        <section class="section" id="sectionAnalytics">
+            <div class="section-title">
+                <h2><i class="fa-solid fa-chart-bar"></i> City Analytics</h2>
+                <p>Statistical insights and correlation analysis across all city locations</p>
+            </div>
+
+            <div class="analytics-grid">
+                <!-- Rush Hour Chart -->
+                <div class="glass-card chart-card chart-card--wide">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-clock"></i> Rush Hour Traffic Pattern</h2>
+                        <p class="card-sub">Average vehicle volume by hour of day</p>
+                    </div>
+                    <canvas id="rushHourChart" height="100"></canvas>
+                </div>
+
+                <!-- Correlation Chart -->
+                <div class="glass-card chart-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-link"></i> Traffic ↔ Pollution</h2>
+                        <p class="card-sub">Pearson correlation per location</p>
+                    </div>
+                    <canvas id="correlationChart" height="120"></canvas>
+                    <div id="correlationTable" class="correlation-table"></div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-table"></i> Descriptive Statistics</h2>
+                        <p class="card-sub">Summary of key metrics</p>
+                    </div>
+                    <div id="statsTable" class="stats-table">
+                        <p class="loading-text"><i class="fa-solid fa-spinner fa-spin"></i> Loading statistics...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════ AI MODELS SECTION ══════════ -->
+        <section class="section" id="sectionModels">
+            <div class="section-title">
+                <h2><i class="fa-solid fa-brain"></i> AI Model Performance</h2>
+                <p>Comparison of all trained machine learning models</p>
+            </div>
+
+            <div class="models-grid" id="modelsGrid">
+                <p class="loading-text"><i class="fa-solid fa-spinner fa-spin"></i> Loading model data...</p>
+            </div>
+        </section>
+
+        <!-- ══════════ BATCH SECTION ══════════ -->
+        <section class="section" id="sectionBatch">
+            <div class="section-title">
+                <h2><i class="fa-solid fa-file-csv"></i> Batch AI Prediction</h2>
+                <p>Upload a CSV file to run pollution and anomaly predictions across all records</p>
+            </div>
+
+            <div class="batch-container">
+                <div class="glass-card batch-card">
+                    <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload CSV file">
+                        <div class="drop-zone-inner" id="dropZoneInner">
+                            <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                            <p class="drop-title">Drag & drop your CSV file here</p>
+                            <p class="drop-sub">or click to browse</p>
+                            <span class="drop-hint">Requires columns: vehicle_count, average_speed, pm25, aqi</span>
+                        </div>
+                        <input type="file" id="csvFileInput" accept=".csv" hidden>
+                    </div>
+
+                    <div class="batch-actions">
+                        <a href="/static/sample.csv" download class="btn btn--ghost">
+                            <i class="fa-solid fa-download"></i> Download Sample CSV
+                        </a>
+                    </div>
+                </div>
+
+                <div class="glass-card batch-results" id="batchResults" style="display:none">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-circle-check"></i> Batch Results</h2>
+                    </div>
+                    <div class="batch-summary" id="batchSummary"></div>
+                    <div class="batch-table-wrap" id="batchTableWrap"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ─── AUTO-REFRESH INDICATOR ────────────────────────────────────────── -->
+    <div class="refresh-bar" id="refreshBar">
+        <div class="refresh-bar-fill" id="refreshBarFill"></div>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
